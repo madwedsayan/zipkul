@@ -286,14 +286,18 @@ body.nav-open { overflow: hidden; }
   margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
 }
 .platform-group h3::after { content: ""; flex: 1; height: 1px; background: var(--line-dark); }
-.tiles { display: flex; flex-wrap: wrap; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
 .tile {
-  font-family: "Sora", sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: -0.01em;
-  padding: 14px 20px; border-radius: 14px; border: 1px solid var(--line-dark);
-  background: rgba(255,255,255,.04); color: var(--white);
-  transition: border-color .2s, background-color .2s, transform .2s var(--ease);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 12px 14px; border-radius: 16px; background: var(--white); color: var(--navy);
+  border: 2px solid transparent; text-align: center;
+  transition: border-color .2s, transform .2s var(--ease);
 }
-.tile:hover { border-color: var(--orange); background: rgba(251,82,21,.1); transform: translateY(-2px); }
+.tile:hover { border-color: var(--orange); transform: translateY(-2px); }
+.tile .logo { height: 52px; width: 100%; display: flex; align-items: center; justify-content: center; }
+.tile .logo img { max-height: 52px; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.tile .logo-text { font-family: "Sora", sans-serif; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; color: var(--navy); }
+.tile .name { font-family: "Sora", sans-serif; font-weight: 700; font-size: 0.85rem; line-height: 1.25; color: var(--slate); }
 .fine { font-size: 0.875rem; margin-top: 40px; }
 .navy .fine { color: var(--mist); }
 
