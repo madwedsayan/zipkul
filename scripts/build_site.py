@@ -18,7 +18,7 @@ DISCLAIMER = ("Zipkul is a private company and is not affiliated with any govern
               "Approval of any scheme, grant or loan is decided by the relevant authority.")
 
 NAV = [("index.html", "Home"), ("services.html", "Services"), ("government-support.html", "Government support"),
-       ("about.html", "About"), ("contact.html", "Contact")]
+       ("about.html", "About"), ("founder.html", "Founder’s journey"), ("contact.html", "Contact")]
 
 # key, title, benefit, tag, visual
 SERVICES = [
@@ -259,7 +259,7 @@ def proof_home():
     <h3 class="logos-title">Brands our founder has worked with</h3>
     <ul class="brand-logos">{"".join(f'<li><img src="brands/web/{f}" alt="{a}" loading="lazy" decoding="async"></li>' for f, a in BRANDS)}</ul>
     <p class="fine-note">{PAST_NOTE}</p>
-    <a class="text-link" href="about.html#founder">Read the founder’s journey</a>
+    <a class="text-link" href="founder.html">Read the founder’s journey</a>
   </div>
 </section>'''
 
@@ -538,6 +538,58 @@ about = f'''<section class="page-hero navy" aria-labelledby="page-title">
 </section>
 
 <section class="section paper" id="founder" aria-labelledby="journey-title">
+  <div class="wrap founder-teaser">
+    <img class="portrait" src="assets/founder.jpg" width="720" height="960" alt="Sushmit Sharma, CEO of Zipkul Brands" loading="lazy" decoding="async">
+    <div class="reveal">
+      <h2 class="h-lg title" id="journey-title">Meet our founder.</h2>
+      <p class="lead">Sushmit Sharma has worked in e-commerce for 9+ years, as a founder, in an agency and on the brand side.</p>
+      <p><a class="btn btn-primary" href="founder.html">See the founder’s journey</a></p>
+    </div>
+  </div>
+</section>
+
+{brands_strip("white")}
+
+<section class="section paper" aria-labelledby="note-title">
+  <div class="wrap">
+    <h2 class="h-sm" id="note-title">A note from our CEO</h2>
+    <figure class="note reveal">
+      <blockquote>
+        <p>“I have spent 9+ years in e-commerce watching how businesses scale. I have also seen why many small businesses can’t: they have the product and the will, but not the right partner.</p>
+        <p>Zipkul exists to be that partner, so more Indian businesses can reach customers across the country and, one day, the world.”</p>
+      </blockquote>
+      <figcaption><img class="avatar" src="assets/founder.jpg" width="72" height="96" alt="" loading="lazy" decoding="async"><span>Sushmit Sharma, CEO<small>Zipkul Brands Pvt. Ltd.</small></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="values-title">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="values-title">How we work with you.</h2></div>
+    <ol class="values reveal-stagger">
+{values_html}
+    </ol>
+  </div>
+</section>
+
+{cta()}'''
+page("about.html", "About | Zipkul Brands",
+     "Zipkul Brands is a Lucknow-based e-commerce growth partner for Indian MSMEs. Read our vision, what our name means, the founder’s journey and a note from our CEO.", about)
+
+# ============================================================ FOUNDER
+founder = f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap founder-hero">
+    <img class="portrait" src="assets/founder.jpg" width="720" height="960" alt="Sushmit Sharma, CEO of Zipkul Brands">
+    <div>
+      <div class="hero-mark">{SPEED}</div>
+      <h1 class="h-lg title" id="page-title">Sushmit Sharma, <span class="accent">founder and CEO.</span></h1>
+      <p class="lead">Nine-plus years in e-commerce: as a founder, in an agency and on the brand side. Now building Zipkul to help Indian MSMEs grow online.</p>
+    </div>
+  </div>
+</section>
+
+'''+f'''<section class="section paper" aria-labelledby="journey-title">
   <div class="wrap">
     <div class="section-head reveal">
       <h2 class="h-lg title" id="journey-title">The founder’s journey.</h2>
@@ -574,33 +626,12 @@ about = f'''<section class="page-hero navy" aria-labelledby="page-title">
   </div>
 </section>
 
+
 {brands_strip("white")}
 
-<section class="section paper" aria-labelledby="note-title">
-  <div class="wrap">
-    <h2 class="h-sm" id="note-title">A note from our CEO</h2>
-    <figure class="note reveal">
-      <blockquote>
-        <p>“I have spent about ten years in e-commerce watching how businesses scale. I have also seen why many small businesses can’t: they have the product and the will, but not the right partner.</p>
-        <p>Zipkul exists to be that partner, so more Indian businesses can reach customers across the country and, one day, the world.”</p>
-      </blockquote>
-      <figcaption>{SPEED}<span>Sushmit Sharma, CEO<small>Zipkul Brands Pvt. Ltd.</small></span></figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="section white" aria-labelledby="values-title">
-  <div class="wrap">
-    <div class="section-head reveal"><h2 class="h-lg title" id="values-title">How we work with you.</h2></div>
-    <ol class="values reveal-stagger">
-{values_html}
-    </ol>
-  </div>
-</section>
-
 {cta()}'''
-page("about.html", "About | Zipkul Brands",
-     "Zipkul Brands is a Lucknow-based e-commerce growth partner for Indian MSMEs. Read our vision, what our name means, the founder’s journey and a note from our CEO.", about)
+page("founder.html", "Founder’s journey | Zipkul Brands",
+     "Sushmit Sharma, founder and CEO of Zipkul Brands: his journey in e-commerce as a founder, in an agency and on the brand side, his track record and how he runs a channel.", founder)
 
 # ============================================================ CONTACT
 options = "\n".join(f'              <option value="{html.escape(s[1] + (" (" + s[3][0].lower() + s[3][1:] + ")" if s[3] else ""))}" data-key="{s[0]}">{s[1]}</option>' for s in SERVICES)
