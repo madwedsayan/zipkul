@@ -170,10 +170,12 @@ def viz_world():
              "middleEast": "Middle East", "eastAsia": "East Asia", "australia": "Australia", "india": "India"}
     cx, cy = 47.0, 50.0
     arcs, dots = "", ""
+    ix, iy = pins["india"]
     for k, label in names.items():
         x, y = pins[k]
-        mx, my = (cx + x) / 2, min(cy, y) - 12
-        arcs += f'<path d="M{cx} {cy / 2:.2f} Q{mx:.2f} {my / 2:.2f} {x} {y / 2:.2f}" class="arc"/>'
+        if k != "india":
+            mx, my = (ix + x) / 2, min(iy, y) - 14
+            arcs += f'<path d="M{ix} {iy / 2:.2f} Q{mx:.2f} {my / 2:.2f} {x} {y / 2:.2f}" class="arc"/>'
         dots += f'<span class="pin{" pin-home" if k == "india" else ""}{" pin-up" if k in ("middleEast", "europe") else ""}" style="left:{x}%;top:{y}%"><i></i><b>{label}</b></span>'
     chips = "".join(plate(n, "plate-sm") for n in ["Amazon international marketplaces", "Walmart", "eBay", "Etsy"])
     return (f'<div class="viz viz-world"><div class="map"><img src="assets/world-dots.svg" alt="" loading="lazy" width="1000" height="500">'

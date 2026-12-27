@@ -61,7 +61,9 @@ STEPS = [
     ("Review and grow", "We look at what works, fix what doesn’t and add new channels."),
 ]
 
-BRANDS = [("boheco.png", "Boheco, Bombay Hemp Company"), ("pii.png", "Pharmaceutical Institute of India Pvt. Ltd."), ("revlon.png", "Revlon")]
+BRANDS = [("yplayz.png", "Yplayz"), ("indeekos.png", "Indeekos"), ("softovac.png", "Softovac"), ("teentrums.png", "TeenTrums"),
+          ("javinishka.png", "Javinishka"), ("house-of-himalayas.png", "House of Himalayas"), ("bonvie.png", "Bonvie"), ("aadar.png", "Aadar"),
+          ("boheco.png", "Boheco, Bombay Hemp Company"), ("pii.png", "Pharmaceutical Institute of India Pvt. Ltd."), ("revlon.png", "Revlon")]
 
 def ico(name):
     p = {
@@ -155,7 +157,7 @@ def brands_strip(cls="paper"):
     imgs = "".join(f'<li><img src="brands/web/{f}" alt="{a}" loading="lazy" decoding="async"></li>' for f, a in BRANDS)
     return f'''<section class="section brands {cls}" aria-labelledby="brands-title">
   <div class="wrap reveal">
-    <h2 class="h-sm" id="brands-title">Brands we have worked with</h2>
+    <h2 class="h-sm" id="brands-title">Brands our founder has worked with</h2>
     <ul class="brand-logos">{imgs}</ul>
   </div>
 </section>'''
@@ -237,6 +239,30 @@ def page(filename, title, description, body, extra_head="", consult=True):
     with open(os.path.join(OUT, filename), "w", encoding="utf-8") as fh:
         fh.write(doc)
 
+
+PAST_NOTE = ("These are results from the founder’s own brand and from brands he has worked with. They show his track record. "
+             "They are not a promise of results for your brand.")
+
+def stats(items, cls=""):
+    li = "".join(f'<li><p class="big">{n}</p><p>{t}</p></li>' for n, t in items)
+    return f'<ul class="stats {cls}">{li}</ul>'
+
+FOUNDER_STATS = [("9+", "Years in e-commerce: entrepreneurship, agency and brand side"),
+                 ("10+", "Brands and MSMEs grown on marketplaces"),
+                 ("₹7 Cr", "Built at Gosmartkart, the company he founded and ran")]
+
+def proof_home():
+    return f'''<section class="section paper proof" aria-labelledby="proof-title">
+  <div class="wrap reveal">
+    <h2 class="h-lg title" id="proof-title">Built by a founder who has done this work.</h2>
+    {stats(FOUNDER_STATS)}
+    <h3 class="logos-title">Brands our founder has worked with</h3>
+    <ul class="brand-logos">{"".join(f'<li><img src="brands/web/{f}" alt="{a}" loading="lazy" decoding="async"></li>' for f, a in BRANDS)}</ul>
+    <p class="fine-note">{PAST_NOTE}</p>
+    <a class="text-link" href="about.html#founder">Read the founder’s journey</a>
+  </div>
+</section>'''
+
 # ============================================================ HOME
 holds = [
     ("Not knowing where to start", "Which platform, which account, which first step? It is hard to know."),
@@ -271,7 +297,7 @@ home = f'''<section class="hero navy" aria-labelledby="hero-title">
   </div>
 </section>
 
-{brands_strip("paper")}
+{proof_home()}
 
 <section class="section white" aria-labelledby="why-title">
   <div class="wrap split">
@@ -457,12 +483,19 @@ values = [("We do the work with you", "We don’t just advise. We roll up our sl
           ("Speed with discipline", "We move fast, and we do it carefully."),
           ("We grow when you grow", "Your growth is how we measure our own.")]
 values_html = "\n".join(f'      <li><span class="num" aria-hidden="true">{i:02d}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(values, 1))
-journey = [("About ten years in e-commerce", "Watching how businesses scale, and why many small ones can’t.", ""),
-           ("Built and grew his own brand", "Gosmartkart, grown by Sushmit Sharma himself.", ""),
-           ("Worked with other brands", "Helping brands build their presence online.", "logos"),
-           ("Founded Zipkul", "A partner that does the work with Indian MSMEs.", "")]
-mini = "".join(f'<img src="brands/web/{f}" alt="{a}" loading="lazy">' for f, a in BRANDS)
-journey_html = "\n".join(f'      <li><span class="dot" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p>{f"<span class=\"mini-logos\">{mini}</span>" if x else ""}</li>' for i, (t, d, x) in enumerate(journey, 1))
+journey = [("Founder", "Founded and ran Gosmartkart, and built it to ₹7 Cr. Founder first, then operator."),
+           ("Agency", "Ran e-commerce for seven client brands at the same time, across D2C, quick commerce and marketplaces. One framework, applied to each category."),
+           ("Brand side", "Carried the profit and loss for a brand’s category across marketplaces and its own website."),
+           ("Zipkul", "Taking the same method to Indian MSMEs, as a partner that does the work with them.")]
+journey_html = "\n".join(f'      <li><span class="dot" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(journey, 1))
+bsr = [("#1", "Board Games", "Popcorn Games & Puzzles, 10 Classic Board Games"), ("#2", "Eye Gels", "Indeekos, Under Eye Gel Cream"),
+       ("#4", "Isabgol", "Softovac-SF, Bowel Regulator Powder")]
+bsr_html = "\n".join(f'      <li><p class="rank">{r}</p><h3>{c}</h3><p>{d}</p></li>' for r, c, d in bsr)
+method = [("Audit", "Catalogue, keyword gap, competitor set, unit economics. Before any spend."),
+          ("Fix the base", "Listings, imagery, A+, reviews. Conversion before traffic."),
+          ("Scale the hero", "Put the budget behind the product that already converts. Rank it, then widen."),
+          ("Systematise", "Dashboards, a weekly review, written SOPs.")]
+method_html = "\n".join(f'      <li class="step"><span class="n" aria-hidden="true">{i}</span><h3><span class="sr-only">Step {i}: </span>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(method, 1))
 
 about = f'''<section class="page-hero navy" aria-labelledby="page-title">
   {JAALI}{SPEED_BG}
@@ -504,14 +537,39 @@ about = f'''<section class="page-hero navy" aria-labelledby="page-title">
   </div>
 </section>
 
-<section class="section paper" aria-labelledby="journey-title">
+<section class="section paper" id="founder" aria-labelledby="journey-title">
   <div class="wrap">
     <div class="section-head reveal">
       <h2 class="h-lg title" id="journey-title">The founder’s journey.</h2>
-      <p class="lead">Zipkul is built by someone who has done this work, for his own brand and for others.</p>
+      <p class="lead">Sushmit Sharma has worked in e-commerce for 9+ years, as a founder, in an agency and on the brand side.</p>
     </div>
     <ol class="journey reveal-stagger" aria-label="Founder journey">
 {journey_html}
+    </ol>
+  </div>
+</section>
+
+<section class="section navy" aria-labelledby="record-title">
+  {SPEED_BG}
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="record-title">The track record.</h2></div>
+    <div class="reveal">{stats(FOUNDER_STATS)}</div>
+    <h3 class="logos-title reveal">Best Seller Rank, three categories</h3>
+    <ul class="bsr reveal-stagger">
+{bsr_html}
+    </ul>
+    <p class="fine-note reveal">Three categories, three brands, all in the top four. Best Seller Rank changes often. {PAST_NOTE}</p>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="method-title">How he runs a channel.</h2>
+      <p class="lead">The same four steps work for a small brand and a big one. The category changes. The method does not.</p>
+    </div>
+    <ol class="steps steps-4 reveal-stagger">
+{method_html}
     </ol>
   </div>
 </section>
