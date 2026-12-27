@@ -55,6 +55,21 @@
     items.forEach(function (el) { el.classList.add("in"); });
   }
 
+  /* Consultation prompt: appears after a few seconds, stays away once dismissed */
+  var consult = document.getElementById("consult");
+  if (consult) {
+    var KEY = "zipkul-consult-dismissed";
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+    if (!dismissed) {
+      window.setTimeout(function () { consult.hidden = false; }, 7000);
+    }
+    consult.querySelector(".consult-later").addEventListener("click", function () {
+      consult.hidden = true;
+      try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    });
+  }
+
   /* Contact form → WhatsApp */
   var form = document.getElementById("contact-form");
   if (!form) return;

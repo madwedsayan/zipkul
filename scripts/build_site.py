@@ -1,0 +1,602 @@
+#!/usr/bin/env python3
+"""Generates the five static pages of the Zipkul site.   Usage: python3 -I scripts/build_site.py [out_dir]"""
+import html, json, os, sys
+from urllib.parse import quote
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import viz
+from viz import plate
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+PHONE = ("+91 78381 69219", "+917838169219")
+EMAIL = "hello@zipkul.com"
+ADDRESS = "252/240 Rakabganj, Nehrucross, Lucknow 226004"
+TAGLINE = "Family of fast growing brands"
+WA = "https://wa.me/917838169219?text=" + quote("Hello Zipkul, I'd like to talk about growing my business online.")
+DISCLAIMER = ("Zipkul is a private company and is not affiliated with any government body. "
+              "Approval of any scheme, grant or loan is decided by the relevant authority.")
+
+NAV = [("index.html", "Home"), ("services.html", "Services"), ("government-support.html", "Government support"),
+       ("about.html", "About"), ("contact.html", "Contact")]
+
+# key, title, benefit, tag, visual
+SERVICES = [
+    ("onboarding", "Marketplace onboarding and account setup",
+     "Get your seller accounts live on the right platforms, set up properly from day one.", None, viz.viz_onboarding),
+    ("sourcing", "Product selection and sourcing",
+     "Choose products buyers are looking for, and find dependable ways to source them.", None, viz.viz_sourcing),
+    ("listings", "Cataloguing, listings and SEO",
+     "Clear titles, details and keywords, so buyers can find your products and trust them.", None, viz.viz_listing),
+    ("creatives", "Creatives and A+ content",
+     "Product images and A+ content that show buyers why your product is worth choosing.", "From ₹3,999 per SKU", viz.viz_creatives),
+    ("advertising", "Amazon and marketplace advertising",
+     "Ads with a clear plan and a set budget, watched closely so less money goes to waste.", None, viz.viz_ads),
+    ("social", "Social media and performance marketing",
+     "Reach buyers on social media and bring them to your store or website.", None, viz.viz_social),
+    ("management", "Marketplace management and channel expansion",
+     "We run your accounts day to day, and add new channels when you are ready.", None, viz.viz_tree),
+    ("vpob-apob", "VPOB and APOB registration support",
+     "Through our team and partners. Register additional places of business so your stock can sit closer to buyers, for faster delivery.", None, viz.viz_vpob),
+    ("global", "Global expansion with documentation support",
+     "Take your products abroad with help on the paperwork, including IEC, AD code and Importer of Record.", None, viz.viz_world),
+    ("trademark", "Trademark and compliance support",
+     "Protect your brand name and keep your registrations in order.", None, viz.viz_trademark),
+    ("funding", "Funding readiness",
+     "We prepare your business for investment rounds, grants and loans. Our consultants help you choose the route that fits your size, your growth and the government schemes open to you. Consultation charges apply, and nothing is guaranteed.", None, viz.viz_funding),
+]
+
+PLATFORMS = [
+    ("Marketplaces", ["Amazon", "Flipkart", "Meesho", "Myntra", "AJIO", "Nykaa", "JioMart", "Snapdeal", "Tata CLiQ", "FirstCry", "Pepperfry"], "wide"),
+    ("Quick commerce", ["Blinkit", "Zepto", "Swiggy Instamart", "BigBasket", "Flipkart Minutes", "Amazon Now"], ""),
+    ("D2C websites", ["Shopify", "WooCommerce"], ""),
+    ("Global", ["Amazon international marketplaces", "Walmart", "eBay", "Etsy"], "wide"),
+]
+
+STEPS = [
+    ("Understand your business", "We learn your products, your goals and how you work today."),
+    ("Set up accounts and compliance", "We open the right seller accounts and sort out the registrations."),
+    ("Build listings and creatives", "We write your listings and make images that help buyers decide."),
+    ("Launch and advertise", "We go live and run ads with a clear plan and budget."),
+    ("Review and grow", "We look at what works, fix what doesn’t and add new channels."),
+]
+
+BRANDS = [("boheco.png", "Boheco, Bombay Hemp Company"), ("pii.png", "Pharmaceutical Institute of India Pvt. Ltd."), ("revlon.png", "Revlon")]
+
+def ico(name):
+    p = {
+        "compass": '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+        "bank": '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+        "star": '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+        "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+        "seed": '<path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+        "file": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+        "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+    }[name]
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true" focusable="false">{p}</svg>')
+
+WA_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+           '<path d="M20.5 11.6a8.6 8.6 0 0 1-12.7 7.6L3.5 20.5l1.4-4.1a8.6 8.6 0 1 1 15.6-4.8z"/>'
+           '<path d="M9 8.6c.3-.5.9-.6 1.2-.2l.8 1.4c.2.3.1.7-.2 1l-.5.4c.5 1.1 1.4 2 2.5 2.5l.4-.5c.3-.3.7-.4 1-.2l1.4.8c.4.3.3.9-.2 1.2-.8.6-1.8.7-2.7.3a8 8 0 0 1-3.9-3.9c-.4-.9-.3-1.9.2-2.8z" fill="currentColor" stroke="none"/></svg>')
+
+SPEED = '<span class="speed" aria-hidden="true"><span></span><span></span></span>'
+SPEED_BG = '<div class="speed-bg" aria-hidden="true"><i></i><i class="o"></i><i></i><i class="o"></i></div>'
+JAALI = '<div class="jaali" aria-hidden="true"></div>'
+
+def header(active):
+    links = "\n".join(f'        <a class="nav-link" href="{h}"{" aria-current=\"page\"" if h == active else ""}>{l}</a>' for h, l in NAV)
+    return f'''<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Zipkul Brands Pvt. Ltd. home"><img src="assets/logo.png" width="760" height="270" alt="Zipkul Brands Pvt. Ltd. Family of fast growing brands"></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="nav-toggle-text">Menu</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+{links}
+        <a class="btn btn-primary" href="contact.html">Talk to us</a>
+    </nav>
+  </div>
+</header>'''
+
+def footer(consult=True):
+    links = "\n".join(f'          <li><a href="{h}">{l}</a></li>' for h, l in NAV)
+    prompt = ('''<aside class="consult" id="consult" aria-label="Book a consultation call" hidden>
+  <p>Looking to book a consultation call?</p>
+  <a class="btn btn-primary" href="contact.html">Book a call</a>
+  <button type="button" class="consult-later">Maybe later</button>
+</aside>''' if consult else "")
+    return f'''<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo-plate" href="index.html" aria-label="Zipkul Brands Pvt. Ltd. home"><img src="assets/logo.png" width="760" height="270" alt="Zipkul Brands Pvt. Ltd." loading="lazy"></a>
+        <p class="small">A Lucknow-based e-commerce growth partner for Indian MSMEs, small brands and small enterprises.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul class="footer-links">
+{links}
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <div class="footer-contact">
+          <a href="tel:{PHONE[1]}">{PHONE[0]}</a>
+          <a href="mailto:{EMAIL}">{EMAIL}</a>
+          <a href="{WA}" target="_blank" rel="noopener">WhatsApp us</a>
+          <address>Registered office:<br>{ADDRESS}</address>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Zipkul Brands Pvt. Ltd. All rights reserved.</p>
+      <p class="fine-print">{DISCLAIMER} Platform and brand names and logos belong to their owners; Zipkul is not affiliated with them.</p>
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="{WA}" target="_blank" rel="noopener" aria-label="Chat with Zipkul on WhatsApp">{WA_ICON}<span class="wa-label">WhatsApp us</span></a>
+{prompt}'''
+
+def cta(heading="Let’s grow your business online.", lead="Tell us about your products. We’ll tell you, honestly, where to start."):
+    return f'''<section class="cta" aria-labelledby="cta-title">
+  {SPEED_BG}
+  <div class="wrap reveal">
+    <h2 class="h-lg" id="cta-title">{heading}</h2>
+    <p class="lead">{lead}</p>
+    <div class="btn-row">
+      <a class="btn btn-dark" href="contact.html">Talk to us</a>
+      <a class="btn btn-ghost" href="{WA}" target="_blank" rel="noopener">WhatsApp us</a>
+    </div>
+    <p class="contact-inline"><a href="tel:{PHONE[1]}">{PHONE[0]}</a><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  </div>
+</section>'''
+
+def brands_strip(cls="paper"):
+    imgs = "".join(f'<li><img src="brands/web/{f}" alt="{a}" loading="lazy" decoding="async"></li>' for f, a in BRANDS)
+    return f'''<section class="section brands {cls}" aria-labelledby="brands-title">
+  <div class="wrap reveal">
+    <h2 class="h-sm" id="brands-title">Brands we have worked with</h2>
+    <ul class="brand-logos">{imgs}</ul>
+  </div>
+</section>'''
+
+def platforms_section():
+    groups = "\n".join(f'''      <div class="platform-group {cls}">
+        <h3>{name}</h3>
+        <ul class="tiles">
+{chr(10).join(f'          <li class="tile">{plate(p)}<span class="name">{p}</span></li>' for p in items)}
+        </ul>
+      </div>''' for name, items, cls in PLATFORMS)
+    return f'''<section class="section navy" aria-labelledby="plat-title">
+  {SPEED_BG}
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="plat-title">Platforms we help you sell on.</h2>
+      <p class="lead">Marketplaces, quick commerce, your own website and global stores. We help you choose the right mix for your products.</p>
+    </div>
+    <div class="platform-groups reveal-stagger">
+{groups}
+    </div>
+  </div>
+</section>'''
+
+def plans_section(cls="white", teaser=False):
+    chips = "".join(f'<li class="chip">{t}</li>' for t in ["Marketplace management", "Listings and SEO", "Advertising", "Social and performance marketing",
+                                              "Channel expansion", "Compliance support"])
+    tiers = [("Basic", "15,000", "plan-basic", ""), ("Advanced", "25,000", "plan-advanced", ""), ("Premium", "60,000", "plan-premium", " tier-top")]
+    cards = "".join(f'''<li class="tier{top}"><h3>{n}</h3><p class="price">₹{amt}<span> a month</span></p>
+        <a class="btn {'btn-primary' if top else 'btn-ghost'}" href="contact.html?service={k}">Ask about {n}<span class="sr-only"> plan</span></a></li>''' for n, amt, k, top in tiers)
+    return f'''<section class="section {cls}" id="plans" aria-labelledby="plans-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="plans-title">Brand growth subscription.</h2>
+      <p class="lead">Plans start from ₹15,000 a month. Tell us what your brand needs and we will shape the work around it. We do the work with you, and we tell you honestly what makes sense.</p>
+    </div>
+    <ul class="tiers reveal-stagger">{cards}</ul>
+    <div class="plan-more reveal">
+      <p class="plan-label">Services you can choose from</p>
+      <ul class="chips chips-lg">{chips}</ul>
+      <p class="fine-note">Consultation charges apply. We do not guarantee sales, rankings, funding, grants, loans or delivery times.</p>
+      {'<div class="btn-row"><a class="btn btn-ghost" href="services.html">See all services</a></div>' if teaser else ''}
+    </div>
+  </div>
+</section>'''
+
+def page(filename, title, description, body, extra_head="", consult=True):
+    doc = f'''<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(description)}">
+<meta name="theme-color" content="#0D1838">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zipkul Brands Pvt. Ltd.">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(description)}">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&amp;family=Sora:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="preload" as="image" href="assets/logo.png">
+<script>document.documentElement.classList.add("js");</script>
+{extra_head}</head>
+<body>
+{header(filename)}
+<main id="main">
+{body}
+</main>
+{footer(consult)}
+<script src="js/main.js" defer></script>
+</body>
+</html>
+'''
+    with open(os.path.join(OUT, filename), "w", encoding="utf-8") as fh:
+        fh.write(doc)
+
+# ============================================================ HOME
+holds = [
+    ("Not knowing where to start", "Which platform, which account, which first step? It is hard to know."),
+    ("Weak listings", "Thin details and poor photos make buyers scroll past good products."),
+    ("Ad money wasted", "Ads without a plan spend fast and bring little back."),
+    ("Slow delivery", "Shipping everything from one city makes delivery slow for buyers far away."),
+    ("Registrations and paperwork", "Registrations, compliance and forms take time away from running the business."),
+    ("Limited access to funding", "Growth needs money, and getting ready to raise it is not simple."),
+]
+holds_html = "\n".join(f'      <li><span class="num" aria-hidden="true">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(holds, 1))
+svc_links = "\n".join(f'      <li><a href="services.html#{s[0]}"><span class="i">{n:02d}</span><span class="t">{s[1]}</span></a></li>' for n, s in enumerate(SERVICES, 1))
+steps_html = "\n".join(f'      <li class="step"><span class="n" aria-hidden="true">{i}</span><h3><span class="sr-only">Step {i}: </span>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(STEPS, 1))
+
+org_ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Zipkul Brands Pvt. Ltd.", "slogan": TAGLINE,
+          "email": EMAIL, "telephone": PHONE[1],
+          "address": {"@type": "PostalAddress", "streetAddress": "252/240 Rakabganj, Nehrucross", "addressLocality": "Lucknow",
+                      "postalCode": "226004", "addressRegion": "Uttar Pradesh", "addressCountry": "IN"}}
+
+home = f'''<section class="hero navy" aria-labelledby="hero-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="hero-mark">{SPEED}</div>
+      <h1 class="h-xl" id="hero-title">Your products deserve a <span class="accent">bigger market.</span></h1>
+      <p class="lead">Zipkul helps Indian MSMEs and small brands sell online across marketplaces, D2C and quick commerce.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="contact.html">Talk to us</a>
+        <a class="btn btn-ghost" href="services.html">See our services</a>
+      </div>
+    </div>
+    <div class="hero-art">{viz.hero_catalogue()}</div>
+  </div>
+</section>
+
+{brands_strip("paper")}
+
+<section class="section white" aria-labelledby="why-title">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2 class="h-lg title" id="why-title">Your customers are already shopping online.</h2>
+      <p class="lead">Customers are buying online. A small business can now reach the whole country without opening a shop in every city.</p>
+    </div>
+    <div class="reveal why-points">
+      <p class="big">Many good Indian businesses make good products but struggle to expand because selling online feels complex.</p>
+      <p>Now is the time for small businesses to go online, and they need a partner who does the work with them. This supports Atmanirbhar Bharat and Vocal for Local.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section navy" aria-labelledby="hold-title">
+  {SPEED_BG}
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="hold-title">Good products. Hard road online.</h2>
+      <p class="lead">These are the problems business owners face most. We help with each one.</p>
+    </div>
+    <ol class="holds reveal-stagger">
+{holds_html}
+    </ol>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="svc-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="svc-title">Eleven services. One partner.</h2>
+      <p class="lead">From your first seller account to new markets abroad. Pick what you need, or let us handle the whole journey.</p>
+    </div>
+    <ul class="svc-list reveal">
+{svc_links}
+    </ul>
+    <div class="btn-row reveal"><a class="btn btn-primary" href="services.html">See our services</a></div>
+  </div>
+</section>
+
+{platforms_section()}
+
+<section class="section paper" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="how-title">Five clear steps. We do them with you.</h2></div>
+    <ol class="steps reveal-stagger">
+{steps_html}
+    </ol>
+  </div>
+</section>
+
+{plans_section("white", teaser=True)}
+
+{cta()}'''
+page("index.html", "Zipkul Brands | E-commerce growth partner for Indian MSMEs",
+     "Zipkul Brands helps Indian MSMEs and small brands sell online across marketplaces, D2C websites and quick commerce. Based in Lucknow.",
+     home, f'<script type="application/ld+json">{json.dumps(org_ld, ensure_ascii=False)}</script>\n')
+
+# ============================================================ SERVICES
+rows = ""
+for n, (k, t, d, tag, fn) in enumerate(SERVICES, 1):
+    flip = " flip" if n % 2 == 0 else ""
+    rows += f'''
+    <article class="svc-row{flip} reveal" id="{k}">
+      <div class="svc-text">
+        <span class="num" aria-hidden="true">{n:02d}</span>
+        <h2 class="h-md">{t}</h2>
+        {f'<p class="tag">{tag}</p>' if tag else ''}
+        <p class="lead">{d}</p>
+        <a class="text-link" href="contact.html?service={k}">Ask about this<span class="sr-only">: {t}</span></a>
+      </div>
+      <div class="svc-viz">{fn()}</div>
+    </article>'''
+
+services = f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap">
+    <div class="hero-mark">{SPEED}</div>
+    <h1 class="h-lg title" id="page-title">Everything a small brand needs to <span class="accent">sell online.</span></h1>
+    <p class="lead">Take one service or the full set. Either way, we do the work with you and tell you honestly what makes sense for your business.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="contact.html">Talk to us</a><a class="btn btn-ghost" href="#plans">See plans</a></div>
+  </div>
+</section>
+
+<section class="section paper svc-rows" aria-label="Our services">
+  <div class="wrap">{rows}
+  </div>
+</section>
+
+{plans_section("white")}
+
+{platforms_section()}
+
+{cta("Not sure which service you need?", "Tell us about your business. We’ll help you pick the right first step.")}'''
+page("services.html", "Services | Zipkul Brands",
+     "Marketplace onboarding, listings and SEO, A+ content, advertising, VPOB and APOB support, global expansion, trademark and funding readiness for Indian MSMEs.",
+     services)
+
+# ============================================================ GOVERNMENT SUPPORT
+areas = [
+    ("bank", "Funding", "Programmes that can support MSMEs with loans and finance to grow."),
+    ("star", "Grants", "Support that can help with specific costs of building and growing a business."),
+    ("globe", "Exports", "Programmes that can support businesses taking their products to global markets."),
+    ("seed", "Incubators", "Incubator programmes that support new and growing businesses."),
+]
+areas_html = "\n".join(f'      <li><span class="ico">{ico(i)}</span><h3>{t}</h3><p>{d}</p></li>' for i, t, d in areas)
+gov = f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="hero-mark">{SPEED}</div>
+      <h1 class="h-lg" id="page-title">Government support for MSMEs, <span class="accent">made simpler.</span></h1>
+      <p class="lead">Indian government programmes can support MSME funding, grants and exports. Many business owners don’t know how to approach them. We help you understand what may apply and prepare your documents.</p>
+      <div class="btn-row"><a class="btn btn-primary" href="contact.html?service=funding">Talk to us</a></div>
+    </div>
+    <div class="hero-art">{viz.viz_funding()}</div>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="areas-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="areas-title">Help that many businesses never ask for.</h2>
+      <p class="lead">Programmes exist to help small businesses grow. The hard part is knowing which ones may fit and what they ask for.</p>
+    </div>
+    <ul class="areas reveal-stagger">
+{areas_html}
+    </ul>
+  </div>
+</section>
+
+<section class="section navy" aria-labelledby="size-title">
+  {SPEED_BG}
+  <div class="wrap split">
+    <div class="reveal">
+      <h2 class="h-lg title" id="size-title">The right route depends on your size and growth.</h2>
+      <p class="lead">A small business and a fast-growing brand need different things. Our consultants help you see which programme, grant, loan or investment route may suit you, and get your papers ready for it.</p>
+      <p class="lead">Consultation charges apply. We guide you; we do not guarantee any approval, funding, grant or loan.</p>
+    </div>
+    <ol class="how reveal-stagger">
+      <li><span class="n" aria-hidden="true">1</span><div><h3>Understand your business</h3><p>We learn what you make, where you sell and what you want to do next.</p></div></li>
+      <li><span class="n" aria-hidden="true">2</span><div><h3>See what may apply</h3><p>We explain the options in plain words, for your size and your plans.</p></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><h3>Prepare your documents</h3><p>We help you gather and organise the papers an application may need.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="export-title">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2 class="h-lg title" id="export-title">Taking your products abroad.</h2>
+      <p class="lead">Export is a big step. Our consultancy covers loans and grants that may be open to exporters, and how to sell on global marketplaces such as Amazon.</p>
+      <div class="btn-row"><a class="btn btn-primary" href="services.html#global">See global expansion</a></div>
+    </div>
+    <div class="reveal">{viz.viz_world()}</div>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="paper-title">
+  <div class="wrap split">
+    <div class="reveal">
+      <h2 class="h-lg title" id="paper-title">We help with the paperwork.</h2>
+      <p class="lead">Forms and documents are where many applications stall. We help you prepare them, so you can focus on running your business.</p>
+    </div>
+    <ul class="checks reveal-stagger">
+      <li>Understand what each programme may ask for</li>
+      <li>Gather and organise your documents</li>
+      <li>Get your registrations in order</li>
+      <li>Prepare your business for grants, loans and investment rounds</li>
+    </ul>
+  </div>
+</section>
+
+{cta("Find out what may apply to your business.", "Share a few details. We’ll help you understand your options and what to prepare.")}
+
+<section class="section navy fine-section" aria-label="Please note"><div class="wrap"><p class="fine-print">Please note: {DISCLAIMER}</p></div></section>'''
+page("government-support.html", "Government Support for MSMEs | Zipkul Brands",
+     "Zipkul helps Indian MSMEs understand which government programmes for funding, grants and exports may apply, and prepare their documents.", gov)
+
+# ============================================================ ABOUT
+values = [("We do the work with you", "We don’t just advise. We roll up our sleeves and build it alongside you."),
+          ("Honest advice", "We tell you what makes sense for your business, even when it is not what you hoped to hear."),
+          ("Speed with discipline", "We move fast, and we do it carefully."),
+          ("We grow when you grow", "Your growth is how we measure our own.")]
+values_html = "\n".join(f'      <li><span class="num" aria-hidden="true">{i:02d}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(values, 1))
+journey = [("About ten years in e-commerce", "Watching how businesses scale, and why many small ones can’t.", ""),
+           ("Built and grew his own brand", "Gosmartkart, grown by Sushmit Sharma himself.", ""),
+           ("Worked with other brands", "Helping brands build their presence online.", "logos"),
+           ("Founded Zipkul", "A partner that does the work with Indian MSMEs.", "")]
+mini = "".join(f'<img src="brands/web/{f}" alt="{a}" loading="lazy">' for f, a in BRANDS)
+journey_html = "\n".join(f'      <li><span class="dot" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p>{f"<span class=\"mini-logos\">{mini}</span>" if x else ""}</li>' for i, (t, d, x) in enumerate(journey, 1))
+
+about = f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap">
+    <div class="hero-mark">{SPEED}</div>
+    <h1 class="h-lg title" id="page-title">A growth partner for <span class="accent">Indian MSMEs.</span></h1>
+    <p class="lead">Zipkul Brands Pvt. Ltd. is a Lucknow-based e-commerce growth partner for Indian MSMEs, small brands and small enterprises. We help them sell online through marketplaces, their own D2C websites and quick commerce, and later in global markets.</p>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="vision-title">
+  <div class="wrap">
+    <h2 class="h-sm" id="vision-title">Our vision</h2>
+    <p class="vision reveal"><span class="q">“</span>Help Indian MSMEs grow online, so every business can reach customers across the country.<span class="q">”</span></p>
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="name-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="name-title">What Zipkul means.</h2>
+      <p class="lead">Our tagline says it: {TAGLINE.lower()}.</p>
+    </div>
+    <div class="name-grid reveal-stagger">
+      <div class="name-card zip"><p class="word" aria-hidden="true">Zip</p><p><strong>Zip</strong> is speed. We help businesses move fast online.</p></div>
+      <div class="name-card kul"><p class="word" aria-hidden="true">Kul<span class="dev" lang="hi">कुल</span></p><p><strong>Kul</strong> (<span lang="hi">कुल</span>) means both family and all. Every business we work with joins the family, and we want growth to reach all of them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section navy" aria-labelledby="belief-title">
+  {SPEED_BG}
+  <div class="wrap split">
+    <div class="reveal"><h2 class="h-lg title" id="belief-title">Good products deserve a fair chance online.</h2></div>
+    <div class="reveal">
+      <p class="lead nomargin">Many good Indian businesses make good products but struggle to expand because selling online feels complex.</p>
+      <p class="lead">Now is the time for small businesses to go online, and they need a partner who does the work with them. This supports Atmanirbhar Bharat and Vocal for Local.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section paper" aria-labelledby="journey-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="h-lg title" id="journey-title">The founder’s journey.</h2>
+      <p class="lead">Zipkul is built by someone who has done this work, for his own brand and for others.</p>
+    </div>
+    <ol class="journey reveal-stagger" aria-label="Founder journey">
+{journey_html}
+    </ol>
+  </div>
+</section>
+
+{brands_strip("white")}
+
+<section class="section paper" aria-labelledby="note-title">
+  <div class="wrap">
+    <h2 class="h-sm" id="note-title">A note from our CEO</h2>
+    <figure class="note reveal">
+      <blockquote>
+        <p>“I have spent about ten years in e-commerce watching how businesses scale. I have also seen why many small businesses can’t: they have the product and the will, but not the right partner.</p>
+        <p>Zipkul exists to be that partner, so more Indian businesses can reach customers across the country and, one day, the world.”</p>
+      </blockquote>
+      <figcaption>{SPEED}<span>Sushmit Sharma, CEO<small>Zipkul Brands Pvt. Ltd.</small></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="values-title">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="values-title">How we work with you.</h2></div>
+    <ol class="values reveal-stagger">
+{values_html}
+    </ol>
+  </div>
+</section>
+
+{cta()}'''
+page("about.html", "About | Zipkul Brands",
+     "Zipkul Brands is a Lucknow-based e-commerce growth partner for Indian MSMEs. Read our vision, what our name means, the founder’s journey and a note from our CEO.", about)
+
+# ============================================================ CONTACT
+options = "\n".join(f'              <option value="{html.escape(s[1] + (" (" + s[3][0].lower() + s[3][1:] + ")" if s[3] else ""))}" data-key="{s[0]}">{s[1]}</option>' for s in SERVICES)
+options += ('\n              <option value="Basic plan (₹15,000 a month)" data-key="plan-basic">Basic plan</option>'
+            '\n              <option value="Advanced plan (₹25,000 a month)" data-key="plan-advanced">Advanced plan</option>'
+            '\n              <option value="Premium plan (₹60,000 a month)" data-key="plan-premium">Premium plan</option>'
+            '\n              <option value="Government support" data-key="government">Government support</option>'
+            '\n              <option value="Not sure yet" data-key="unsure">Not sure yet</option>')
+
+contact = f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap">
+    <div class="hero-mark">{SPEED}</div>
+    <h1 class="h-lg title" id="page-title">Let’s talk about <span class="accent">your business.</span></h1>
+    <p class="lead">Tell us what you sell and where you want to grow. We’ll reply on WhatsApp or call you back.</p>
+  </div>
+</section>
+
+<section class="section paper" aria-label="Contact form and details">
+  <div class="wrap contact-grid">
+    <div class="form-card reveal">
+      <h2 class="h-md">Send us your details</h2>
+      <p class="muted">Fields marked <span class="req">*</span> are required.</p>
+      <form id="contact-form" novalidate>
+        <div class="form-row two">
+          <div class="field"><label for="name">Your name <span class="req" aria-hidden="true">*</span></label><input id="name" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="name-error"><span class="error" id="name-error" role="alert"></span></div>
+          <div class="field"><label for="business">Business name <span class="opt">(optional)</span></label><input id="business" name="business" type="text" autocomplete="organization"></div>
+        </div>
+        <div class="form-row two">
+          <div class="field"><label for="phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-required="true" aria-describedby="phone-error"><span class="error" id="phone-error" role="alert"></span></div>
+          <div class="field"><label for="email">Email <span class="opt">(optional)</span></label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error"><span class="error" id="email-error" role="alert"></span></div>
+        </div>
+        <div class="field"><label for="service">Service needed <span class="opt">(optional)</span></label>
+          <select id="service" name="service"><option value="">Choose a service</option>
+{options}
+          </select></div>
+        <div class="field"><label for="message">Message <span class="opt">(optional)</span></label><textarea id="message" name="message" rows="5" placeholder="What do you sell, and where would you like to sell it?"></textarea></div>
+        <button class="btn btn-primary" type="submit">Send on WhatsApp</button>
+        <p class="form-hint">This opens WhatsApp with your details filled in. Press send in WhatsApp to reach us.</p>
+        <div class="form-status" id="form-status" tabindex="-1" role="status"><strong>WhatsApp is opening with your details.</strong> Please press <b>send</b> in WhatsApp so your message reaches us. If WhatsApp did not open, <a id="wa-fallback" href="{WA}" target="_blank" rel="noopener">tap here to open it</a>.</div>
+      </form>
+    </div>
+    <aside class="info-card reveal" aria-labelledby="reach-title">
+      {SPEED_BG}
+      <h2 id="reach-title">Reach us directly</h2>
+      <div class="info-list">
+        <div><span class="label">Call or WhatsApp</span><a href="tel:{PHONE[1]}">{PHONE[0]}</a></div>
+        <div><span class="label">Email</span><a href="mailto:{EMAIL}">{EMAIL}</a></div>
+        <div><span class="label">Registered office</span><address>Zipkul Brands Pvt. Ltd.<br>{ADDRESS}</address></div>
+      </div>
+    </aside>
+  </div>
+</section>'''
+page("contact.html", "Contact | Zipkul Brands",
+     f"Talk to Zipkul Brands in Lucknow. Call {PHONE[0]}, email {EMAIL}, or send your details on WhatsApp.", contact, consult=False)
+
+print("built", OUT)
