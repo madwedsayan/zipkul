@@ -263,7 +263,6 @@ def proof_home():
     {stats(FOUNDER_STATS)}
     <h3 class="logos-title">Brands our founder has worked with</h3>
     {brand_marquee()}
-    <p class="fine-note">{PAST_NOTE}</p>
     <a class="text-link" href="founder.html">Read the founder’s journey</a>
   </div>
 </section>'''
@@ -615,7 +614,7 @@ founder = f'''<section class="page-hero navy" aria-labelledby="page-title">
     <ul class="bsr reveal-stagger">
 {bsr_html}
     </ul>
-    <p class="fine-note reveal">Three categories, three brands, all in the top four. Best Seller Rank changes often. {PAST_NOTE}</p>
+    <p class="fine-note reveal">Three categories, three brands, all in the top four. Best Seller Rank changes often.</p>
   </div>
 </section>
 
