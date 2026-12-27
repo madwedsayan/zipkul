@@ -347,7 +347,7 @@ home = f'''<section class="hero navy" aria-labelledby="hero-title">
 <section class="section paper" aria-labelledby="how-title">
   <div class="wrap">
     <div class="section-head reveal"><h2 class="h-lg title" id="how-title">Five clear steps. We do them with you.</h2></div>
-    <ol class="steps reveal-stagger">
+    <ol class="steps unlock">
 {steps_html}
     </ol>
   </div>
@@ -492,9 +492,12 @@ journey = [("Founder", "Founded and ran Gosmartkart, and built it to ₹7 Cr. Fo
            ("Brand side", "Carried the profit and loss for a brand’s category across marketplaces and its own website."),
            ("Zipkul", "Taking the same method to Indian MSMEs, as a partner that does the work with them.")]
 journey_html = "\n".join(f'      <li><span class="dot" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(journey, 1))
-bsr = [("#1", "Board Games", "Popcorn Games & Puzzles, 10 Classic Board Games"), ("#2", "Eye Gels", "Indeekos, Under Eye Gel Cream"),
-       ("#4", "Isabgol", "Softovac-SF, Bowel Regulator Powder")]
-bsr_html = "\n".join(f'      <li><p class="rank">{r}</p><h3>{c}</h3><p>{d}</p></li>' for r, c, d in bsr)
+bsr = [("#1", "Board Games", "Popcorn Games & Puzzles, 10 Classic Board Games", None), ("#2", "Eye Gels", "Indeekos, Under Eye Gel Cream", ("indeekos.png", "Indeekos")),
+       ("#4", "Isabgol", "Softovac-SF, Bowel Regulator Powder", ("softovac.png", "Softovac"))]
+def bsr_logo(l):
+    if l: return f'<span class="bsr-plate"><img src="brands/web/{l[0]}" alt="{l[1]}" width="120" height="48" loading="lazy" decoding="async"></span>'
+    return '<span class="bsr-plate"><span class="bsr-word">Popcorn Games &amp; Puzzles</span></span>'
+bsr_html = "\n".join(f'      <li><p class="rank">{r}</p>{bsr_logo(l)}<h3>{c}</h3><p>{d}</p></li>' for r, c, d, l in bsr)
 method = [("Audit", "Catalogue, keyword gap, competitor set, unit economics. Before any spend."),
           ("Fix the base", "Listings, imagery, A+, reviews. Conversion before traffic."),
           ("Scale the hero", "Put the budget behind the product that already converts. Rank it, then widen."),
@@ -599,7 +602,7 @@ founder = f'''<section class="page-hero navy" aria-labelledby="page-title">
       <h2 class="h-lg title" id="journey-title">The founder’s journey.</h2>
       <p class="lead">Sushmit Sharma has worked in e-commerce for 9+ years, as a founder, in an agency and on the brand side.</p>
     </div>
-    <ol class="journey reveal-stagger" aria-label="Founder journey">
+    <ol class="journey unlock" aria-label="Founder journey">
 {journey_html}
     </ol>
   </div>
@@ -611,7 +614,7 @@ founder = f'''<section class="page-hero navy" aria-labelledby="page-title">
     <div class="section-head reveal"><h2 class="h-lg title" id="record-title">The track record.</h2></div>
     <div class="reveal">{stats(FOUNDER_STATS)}</div>
     <h3 class="logos-title reveal">Best Seller Rank, three categories</h3>
-    <ul class="bsr reveal-stagger">
+    <ul class="bsr unlock">
 {bsr_html}
     </ul>
     <p class="fine-note reveal">Three categories, three brands, all in the top four. Best Seller Rank changes often.</p>
@@ -624,7 +627,7 @@ founder = f'''<section class="page-hero navy" aria-labelledby="page-title">
       <h2 class="h-lg title" id="method-title">How he runs a channel.</h2>
       <p class="lead">The same four steps work for a small brand and a big one. The category changes. The method does not.</p>
     </div>
-    <ol class="steps steps-4 reveal-stagger">
+    <ol class="steps steps-4 unlock">
 {method_html}
     </ol>
   </div>

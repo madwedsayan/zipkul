@@ -40,7 +40,7 @@
   }
 
   /* Gentle scroll reveal */
-  var items = document.querySelectorAll(".reveal, .reveal-stagger");
+  var items = document.querySelectorAll(".reveal, .reveal-stagger, .unlock");
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -53,6 +53,23 @@
     items.forEach(function (el) { io.observe(el); });
   } else {
     items.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* Unlock sequence: each block lights up in order, restarting the order for blocks that scroll in later */
+  var blocks = document.querySelectorAll(".unlock > *");
+  if ("IntersectionObserver" in window) {
+    var io2 = new IntersectionObserver(function (entries) {
+      var hits = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+      hits.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+      hits.forEach(function (el, k) {
+        el.style.setProperty("--i", k);
+        el.classList.add("in");
+        io2.unobserve(el);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.15 });
+    blocks.forEach(function (el) { io2.observe(el); });
+  } else {
+    blocks.forEach(function (el) { el.classList.add("in"); });
   }
 
   /* Consultation prompt: appears after a few seconds, stays away once dismissed */
