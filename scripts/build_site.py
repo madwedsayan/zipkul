@@ -12,6 +12,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.p
 PHONE = ("+91 78381 69219", "+917838169219")
 EMAIL = "hello@zipkul.com"
 ADDRESS = "252/240 Rakabganj, Nehrucross, Lucknow 226004"
+SITE_URL = "https://zipkul.netlify.app"  # change when a custom domain is connected
 TAGLINE = "Family of fast growing brands"
 WA = "https://wa.me/917838169219?text=" + quote("Hello Zipkul, I'd like to talk about growing my business online.")
 DISCLAIMER = ("Zipkul is a private company and is not affiliated with any government body. "
@@ -37,7 +38,7 @@ SERVICES = [
     ("management", "Marketplace management and channel expansion",
      "We run your accounts day to day, and add new channels when you are ready.", None, viz.viz_tree),
     ("vpob-apob", "VPOB and APOB registration support",
-     "Through our team and partners. Register additional places of business so your stock can sit closer to buyers, for faster delivery.", None, viz.viz_vpob),
+     "Through our team and partners. Register additional places of business so your stock can sit closer to buyers, which can help with delivery.", None, viz.viz_vpob),
     ("global", "Global expansion with documentation support",
      "Take your products abroad with help on the paperwork, including IEC, AD code and Importer of Record.", None, viz.viz_world),
     ("trademark", "Trademark and compliance support",
@@ -91,7 +92,7 @@ def header(active):
     return f'''<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html" aria-label="Zipkul Brands Pvt. Ltd. home"><img src="assets/logo.png" width="760" height="270" alt="Zipkul Brands Pvt. Ltd. Family of fast growing brands"></a>
+    <a class="brand" href="index.html" aria-label="Zipkul Brands Pvt. Ltd. home"><img src="assets/logo-sm.png" width="380" height="135" alt="Zipkul Brands Pvt. Ltd. Family of fast growing brands"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="nav-toggle-text">Menu</span></button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
 {links}
@@ -102,16 +103,16 @@ def header(active):
 
 def footer(consult=True):
     links = "\n".join(f'          <li><a href="{h}">{l}</a></li>' for h, l in NAV)
-    prompt = ('''<aside class="consult" id="consult" aria-label="Book a consultation call" hidden>
+    prompt = ('''<aside class="consult" id="consult" aria-label="Request a consultation call" hidden>
   <p>Looking to book a consultation call?</p>
-  <a class="btn btn-primary" href="contact.html">Book a call</a>
+  <a class="btn btn-primary" href="contact.html">Request a call</a>
   <button type="button" class="consult-later">Maybe later</button>
 </aside>''' if consult else "")
     return f'''<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo-plate" href="index.html" aria-label="Zipkul Brands Pvt. Ltd. home"><img src="assets/logo.png" width="760" height="270" alt="Zipkul Brands Pvt. Ltd." loading="lazy"></a>
+        <a class="logo-plate" href="index.html" aria-label="Zipkul Brands Pvt. Ltd. home"><img src="assets/logo-sm.png" width="380" height="135" alt="Zipkul Brands Pvt. Ltd." loading="lazy"></a>
         <p class="small">A Lucknow-based e-commerce growth partner for Indian MSMEs, small brands and small enterprises.</p>
       </div>
       <div>
@@ -131,7 +132,7 @@ def footer(consult=True):
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Zipkul Brands Pvt. Ltd. All rights reserved.</p>
+      <p>© 2026 Zipkul Brands Pvt. Ltd. All rights reserved. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
       <p class="fine-print">{DISCLAIMER} Platform and brand names and logos belong to their owners; Zipkul is not affiliated with them.</p>
     </div>
   </div>
@@ -209,26 +210,36 @@ def plans_section(cls="white", teaser=False):
   </div>
 </section>'''
 
-def page(filename, title, description, body, extra_head="", consult=True):
+def page(filename, title, description, body, extra_head="", consult=True, base=False, noindex=False):
+    url = SITE_URL + ("/" if filename == "index.html" else "/" + filename)
+    base_tag = '<base href="/">\n' if base else ""
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    canon = "" if noindex else f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n'
     doc = f'''<!DOCTYPE html>
 <html lang="en-IN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)}</title>
+{base_tag}{robots}<title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
 <meta name="theme-color" content="#0D1838">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zipkul Brands Pvt. Ltd.">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(description)}">
+<meta property="og:image" content="{SITE_URL}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+{canon}
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&amp;family=Sora:wght@600;700;800&amp;display=swap">
 <link rel="stylesheet" href="css/styles.css">
-<link rel="preload" as="image" href="assets/logo.png">
+<link rel="preload" as="image" href="assets/logo-sm.png">
 <script>document.documentElement.classList.add("js");</script>
 {extra_head}</head>
 <body>
@@ -267,12 +278,39 @@ def proof_home():
   </div>
 </section>'''
 
+
+# ============================================================ FAQ
+FAQS = [
+    ("What does Zipkul do?", "We help Indian MSMEs and small brands sell online: marketplace set-up, listings, creatives, ads, registrations and more. We work as a partner that does the work with you."),
+    ("Where are you based?", "Our registered office is in Lucknow, Uttar Pradesh. We support Indian MSMEs, small brands and small enterprises."),
+    ("Which platforms do you help with?", "Marketplaces such as Amazon, Flipkart, Meesho and Myntra, quick commerce, your own D2C website and global stores. See the full list of platforms on the home page."),
+    ("How much does it cost?", "Our brand growth subscription starts from ₹15,000 a month. Consultation charges apply. We explain what fits your brand before you decide."),
+    ("Do you guarantee sales or rankings?", "No. We do not promise sales, rankings, funding, grants, loans or delivery times. We do the work with you and tell you honestly what makes sense."),
+    ("Do you give loans or grants?", "No. Zipkul is a private company and is not affiliated with any government body. We guide you on what may apply and help with the paperwork. Approval of any scheme, grant or loan is decided by the relevant authority."),
+    ("What do I need to get started?", "Tell us what you sell and where you want to grow. After that we tell you which registrations and documents your category may need."),
+    ("How do I reach you?", f"Call or WhatsApp {PHONE[0]}, email {EMAIL}, or send your details with the form on the Contact page."),
+]
+
+def faq_section(cls="paper"):
+    items = "\n".join(f'      <details class="faq-item"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQS)
+    return f'''<section class="section {cls}" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="faq-title">Questions we hear often.</h2></div>
+    <div class="faq reveal">
+{items}
+    </div>
+  </div>
+</section>'''
+
+faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}
+
 # ============================================================ HOME
 holds = [
     ("Not knowing where to start", "Which platform, which account, which first step? It is hard to know."),
     ("Weak listings", "Thin details and poor photos make buyers scroll past good products."),
     ("Ad money wasted", "Ads without a plan spend fast and bring little back."),
-    ("Slow delivery", "Shipping everything from one city makes delivery slow for buyers far away."),
+    ("Slow delivery", "Shipping everything from one city can make delivery slower for buyers far away."),
     ("Registrations and paperwork", "Registrations, compliance and forms take time away from running the business."),
     ("Limited access to funding", "Growth needs money, and getting ready to raise it is not simple."),
 ]
@@ -281,7 +319,7 @@ svc_links = "\n".join(f'      <li><a href="services.html#{s[0]}"><span class="i"
 steps_html = "\n".join(f'      <li class="step"><span class="n" aria-hidden="true">{i}</span><h3><span class="sr-only">Step {i}: </span>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(STEPS, 1))
 
 org_ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Zipkul Brands Pvt. Ltd.", "slogan": TAGLINE,
-          "email": EMAIL, "telephone": PHONE[1],
+          "url": SITE_URL, "logo": SITE_URL + "/assets/logo.png", "email": EMAIL, "telephone": PHONE[1],
           "address": {"@type": "PostalAddress", "streetAddress": "252/240 Rakabganj, Nehrucross", "addressLocality": "Lucknow",
                       "postalCode": "226004", "addressRegion": "Uttar Pradesh", "addressCountry": "IN"}}
 
@@ -355,10 +393,12 @@ home = f'''<section class="hero navy" aria-labelledby="hero-title">
 
 {plans_section("white", teaser=True)}
 
+{faq_section("paper")}
+
 {cta()}'''
 page("index.html", "Zipkul Brands | E-commerce growth partner for Indian MSMEs",
      "Zipkul Brands helps Indian MSMEs and small brands sell online across marketplaces, D2C websites and quick commerce. Based in Lucknow.",
-     home, f'<script type="application/ld+json">{json.dumps(org_ld, ensure_ascii=False)}</script>\n')
+     home, f'<script type="application/ld+json">{json.dumps(org_ld, ensure_ascii=False)}</script>\n<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>\n')
 
 # ============================================================ SERVICES
 rows = ""
@@ -662,7 +702,9 @@ contact = f'''<section class="page-hero navy" aria-labelledby="page-title">
     <div class="form-card reveal">
       <h2 class="h-md">Send us your details</h2>
       <p class="muted">Fields marked <span class="req">*</span> are required.</p>
-      <form id="contact-form" novalidate>
+      <form id="contact-form" name="contact" method="POST" action="/contact.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+        <input type="hidden" name="form-name" value="contact">
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="form-row two">
           <div class="field"><label for="name">Your name <span class="req" aria-hidden="true">*</span></label><input id="name" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="name-error"><span class="error" id="name-error" role="alert"></span></div>
           <div class="field"><label for="business">Business name <span class="opt">(optional)</span></label><input id="business" name="business" type="text" autocomplete="organization"></div>
@@ -676,9 +718,9 @@ contact = f'''<section class="page-hero navy" aria-labelledby="page-title">
 {options}
           </select></div>
         <div class="field"><label for="message">Message <span class="opt">(optional)</span></label><textarea id="message" name="message" rows="5" placeholder="What do you sell, and where would you like to sell it?"></textarea></div>
-        <button class="btn btn-primary" type="submit">Send on WhatsApp</button>
-        <p class="form-hint">This opens WhatsApp with your details filled in. Press send in WhatsApp to reach us.</p>
-        <div class="form-status" id="form-status" tabindex="-1" role="status"><strong>WhatsApp is opening with your details.</strong> Please press <b>send</b> in WhatsApp so your message reaches us. If WhatsApp did not open, <a id="wa-fallback" href="{WA}" target="_blank" rel="noopener">tap here to open it</a>.</div>
+        <button class="btn btn-primary" type="submit">Send my details</button>
+        <p class="form-hint">We receive your details by email. WhatsApp then opens with them filled in, so you can send them there too. By sending, you agree to our <a href="privacy.html">privacy policy</a>.</p>
+        <div class="form-status" id="form-status" tabindex="-1" role="status"><strong>Thank you. We have your details.</strong> WhatsApp is opening with them filled in. You can press <b>send</b> there to reach us faster. If WhatsApp did not open, <a id="wa-fallback" href="{WA}" target="_blank" rel="noopener">tap here to open it</a>.</div>
       </form>
     </div>
     <aside class="info-card reveal" aria-labelledby="reach-title">
@@ -691,8 +733,62 @@ contact = f'''<section class="page-hero navy" aria-labelledby="page-title">
       </div>
     </aside>
   </div>
-</section>'''
+</section>
+
+{faq_section("white")}'''
 page("contact.html", "Contact | Zipkul Brands",
-     f"Talk to Zipkul Brands in Lucknow. Call {PHONE[0]}, email {EMAIL}, or send your details on WhatsApp.", contact, consult=False)
+     f"Talk to Zipkul Brands in Lucknow. Call {PHONE[0]}, email {EMAIL}, or send us your details.", contact, consult=False)
+
+# ============================================================ LEGAL, 404, SITEMAP
+def legal(filename, title, desc, heading, intro, sections):
+    body = "\n".join(f'      <h2 class="h-sm">{h}</h2>\n' + "\n".join(f"      <p>{x}</p>" for x in ps) for h, ps in sections)
+    page(filename, f"{title} | Zipkul Brands", desc, f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap"><h1 class="h-lg title" id="page-title">{heading}</h1><p class="lead">{intro}</p></div>
+</section>
+<section class="section paper">
+  <div class="wrap"><div class="prose">
+{body}
+  </div></div>
+</section>''')
+
+legal("privacy.html", "Privacy policy", "How Zipkul Brands Pvt. Ltd. collects, uses and protects the details you share with us.",
+      "Privacy policy.", "Last updated 27 December 2026.",
+      [("Who we are", [f"Zipkul Brands Pvt. Ltd., {ADDRESS}. You can reach us at <a href=\"mailto:{EMAIL}\">{EMAIL}</a> or {PHONE[0]}."]),
+       ("What we collect", ["When you use the contact form we collect the details you type: your name, phone number, business name, email address, the service you are interested in and your message. Only your name and phone number are required.",
+                            "Our website host, Netlify, may log technical data such as your IP address and browser type when you visit."]),
+       ("How we use it", ["We use your details to reply to you, to talk about our services and to keep a record of the conversation. We do not sell your details."]),
+       ("Who else handles it", ["Your form details are processed by Netlify, which hosts this site and receives form submissions for us. If you choose to send your details on WhatsApp, WhatsApp’s own terms and privacy policy apply to that message. The site loads fonts from Google, which means Google may receive your IP address."]),
+       ("How long we keep it", ["We keep your details only as long as we need them to respond to you and to keep our business records."]),
+       ("Your choices", [f"You can ask us to show, correct or delete the details you gave us by writing to <a href=\"mailto:{EMAIL}\">{EMAIL}</a>."]),
+       ("Children", ["This site is for business owners. It is not meant for anyone under 18."]),
+       ("Changes", ["If we change this policy we will update the date at the top of this page."])])
+
+legal("terms.html", "Terms of use", "The terms for using the Zipkul Brands website and its information.",
+      "Terms of use.", "Last updated 27 December 2026.",
+      [("About this website", ["This site gives general information about the services of Zipkul Brands Pvt. Ltd. It is not a contract. Services are agreed with you separately, in writing, after a conversation."]),
+       ("No guarantees", ["We do not guarantee sales, rankings, funding, grants, loans or delivery times. Results described on this site relate to past work and do not predict results for your business."]),
+       ("Fees", ["Subscription prices shown are starting prices. Consultation charges apply. Final scope and fees are shared with you before you decide."]),
+       ("Government schemes", [DISCLAIMER]),
+       ("Names and logos", ["Platform, marketplace and brand names and logos on this site belong to their owners. They are shown only to say which platforms or brands we have worked with or help with. Zipkul is not affiliated with them unless we say so."]),
+       ("Using this site", ["Please do not misuse the site or try to disrupt it. Content on this site belongs to Zipkul Brands Pvt. Ltd. unless it belongs to a third party named above."]),
+       ("Law", ["These terms are governed by the laws of India."]),
+       ("Contact", [f"Questions about these terms: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>."])])
+
+page("404.html", "Page not found | Zipkul Brands", "This page could not be found.", f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap">
+    <h1 class="h-lg title" id="page-title">We could not find <span class="accent">that page.</span></h1>
+    <p class="lead">The link may be old or mistyped. Start from the home page, or tell us what you were looking for.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="index.html">Go to home</a><a class="btn btn-ghost" href="{WA}" target="_blank" rel="noopener">WhatsApp us</a></div>
+  </div>
+</section>''', consult=False, base=True, noindex=True)
+
+PAGES = ["index.html", "services.html", "government-support.html", "about.html", "founder.html", "contact.html", "privacy.html", "terms.html"]
+with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
+    fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+             + "".join(f"  <url><loc>{SITE_URL}{'/' if f == 'index.html' else '/' + f}</loc></url>\n" for f in PAGES) + "</urlset>\n")
+with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
+    fh.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 
 print("built", OUT)

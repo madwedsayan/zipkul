@@ -583,3 +583,54 @@ body.nav-open { overflow: hidden; }
   .js .journey.in::after { animation: jbolt 1.95s linear both; }
   @keyframes jbolt { 0% { opacity: 1; left: -58px; } 94% { opacity: 1; } 100% { opacity: 0; left: calc(100% - 58px); } }
 }
+
+/* FAQ */
+.faq { display: grid; gap: 12px; max-width: 860px; }
+.faq-item { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 0 22px; }
+.white .faq-item { background: var(--paper); }
+.faq-item summary { cursor: pointer; list-style: none; padding: 20px 28px 20px 0; font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; position: relative; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: ""; position: absolute; right: 2px; top: 50%; width: 10px; height: 10px; border-right: 3px solid var(--orange); border-bottom: 3px solid var(--orange); transform: translateY(-70%) rotate(45deg); transition: transform .25s var(--ease); }
+.faq-item[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.faq-item summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 8px; }
+.faq-item p { color: var(--slate); padding: 0 0 20px; max-width: 70ch; }
+@media (prefers-reduced-motion: no-preference) { .faq-item[open] p { animation: faqin .35s var(--ease); } @keyframes faqin { from { opacity: 0; transform: translateY(-6px); } } }
+
+/* Legal pages and form helpers */
+.prose { max-width: 760px; }
+.prose h2 { margin: 36px 0 10px; }
+.prose p { color: var(--slate); margin-top: 10px; }
+.prose a, .form-hint a { color: var(--rust); text-decoration: underline; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.footer-bottom a { color: inherit; text-decoration: underline; }
+
+/* Motion polish */
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 120; background: linear-gradient(90deg, var(--orange), var(--rust)); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero builds itself on load */
+  .js .hero-copy > * { opacity: 0; animation: heroin .7s var(--ease) forwards; }
+  .js .hero-copy > :nth-child(2) { animation-delay: .1s; } .js .hero-copy > :nth-child(3) { animation-delay: .22s; }
+  .js .hero-copy > :nth-child(4) { animation-delay: .34s; } .js .hero-copy > :nth-child(5) { animation-delay: .46s; }
+  .js .hero-art { opacity: 0; animation: heroin .9s var(--ease) .25s forwards; }
+  @keyframes heroin { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+  /* Buttons: a quick sheen on hover */
+  .btn-primary { position: relative; overflow: hidden; }
+  .btn-primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); transform: skewX(-18deg); pointer-events: none; }
+  .btn-primary:hover::after { animation: sheen .7s ease; }
+  @keyframes sheen { to { left: 130%; } }
+
+  /* WhatsApp button: slow ring so it is easy to find */
+  .wa-float { animation: waring 3.6s ease-out 2s infinite; }
+  @keyframes waring { 0% { box-shadow: 0 0 0 0 rgba(31, 169, 85, .55); } 60%, 100% { box-shadow: 0 0 0 16px rgba(31, 169, 85, 0); } }
+
+  /* World map: routes flow out of India, pins ping */
+  .arc { animation: flowarc 2.4s linear infinite; }
+  @keyframes flowarc { to { stroke-dashoffset: -4.6; } }
+  .pin i { animation: pinping 3s ease-out infinite; }
+  @keyframes pinping { 0% { box-shadow: 0 0 0 0 var(--soft-orange); } 70%, 100% { box-shadow: 0 0 0 10px transparent; } }
+
+  /* Cards lift on hover */
+  .tier, .bsr li, .name-card, .tile { transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease); }
+  .tier:hover, .name-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px var(--shadow); }
+}

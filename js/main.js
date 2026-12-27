@@ -72,6 +72,47 @@
     blocks.forEach(function (el) { el.classList.add("in"); });
   }
 
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Reading progress bar */
+  if (!reduce) {
+    var bar = document.createElement("div");
+    bar.className = "progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var ticking = false;
+    var setBar = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+      ticking = false;
+    };
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(setBar); } }, { passive: true });
+    setBar();
+  }
+
+  /* Count-up for the founder numbers (9+, 10+, ₹7 Cr) */
+  if (!reduce && "IntersectionObserver" in window) {
+    var counters = document.querySelectorAll(".stats .big");
+    var io3 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io3.unobserve(entry.target);
+        var el = entry.target, text = el.textContent;
+        var m = text.match(/\d+/);
+        if (!m) return;
+        var end = parseInt(m[0], 10), start = performance.now(), dur = 1400;
+        el.setAttribute("aria-label", text);
+        (function tick(now) {
+          var t = Math.min(1, (now - start) / dur);
+          var eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = text.replace(m[0], String(Math.round(end * eased)));
+          if (t < 1) requestAnimationFrame(tick); else el.textContent = text;
+        })(start);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { io3.observe(el); });
+  }
+
   /* Consultation prompt: appears after a few seconds, stays away once dismissed */
   var consult = document.getElementById("consult");
   if (consult) {
@@ -79,7 +120,7 @@
     var dismissed = false;
     try { dismissed = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
     if (!dismissed) {
-      window.setTimeout(function () { consult.hidden = false; }, 7000);
+      window.setTimeout(function () { consult.hidden = false; }, 12000);
     }
     consult.querySelector(".consult-later").addEventListener("click", function () {
       consult.hidden = true;
@@ -162,6 +203,12 @@
       status.classList.add("show");
       status.focus();
     }
+
+    /* Send the details to Zipkul by email (Netlify Forms), whatever happens with WhatsApp */
+    try {
+      var body = new URLSearchParams(new FormData(form)).toString();
+      fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body, keepalive: true }).catch(function () {});
+    } catch (err) {}
 
     var win = window.open(url, "_blank");
     if (win) win.opener = null;
