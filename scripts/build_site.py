@@ -119,6 +119,7 @@ def footer(consult=True):
         <h2>Pages</h2>
         <ul class="footer-links">
 {links}
+          <li><a href="tools.html">Free tools</a></li>
         </ul>
       </div>
       <div>
@@ -249,6 +250,7 @@ def page(filename, title, description, body, extra_head="", consult=True, base=F
 </main>
 {footer(consult)}
 <script src="js/main.js" defer></script>
+{"<script src=\"js/tools.js\" defer></script>" if filename == "tools.html" else ""}
 </body>
 </html>
 '''
@@ -391,9 +393,21 @@ home = f'''<section class="hero navy" aria-labelledby="hero-title">
   </div>
 </section>
 
-{plans_section("white", teaser=True)}
+<section class="section white" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="start-title">Not sure where to start?</h2></div>
+    <ul class="chooser reveal-stagger">
+      <li><a href="contact.html?service=onboarding"><strong>I am not selling online yet</strong><span>Start with account set-up</span></a></li>
+      <li><a href="contact.html?service=listings"><strong>I sell, but sales are not moving</strong><span>Start with listings and creatives</span></a></li>
+      <li><a href="contact.html?service=management"><strong>I sell on marketplaces and want to scale</strong><span>Start with channel management</span></a></li>
+    </ul>
+    <p class="tools-line reveal">Prefer to check your numbers first? Try the free <a class="text-link" href="tools.html#margin">margin calculator</a>, the <a class="text-link" href="tools.html#ads">ad profit calculator</a> or the <a class="text-link" href="tools.html#ready">readiness check</a>.</p>
+  </div>
+</section>
 
-{faq_section("paper")}
+{plans_section("paper", teaser=True)}
+
+{faq_section("white")}
 
 {cta()}'''
 page("index.html", "Zipkul Brands | E-commerce growth partner for Indian MSMEs",
@@ -431,7 +445,18 @@ services = f'''<section class="page-hero navy" aria-labelledby="page-title">
   </div>
 </section>
 
-{plans_section("white")}
+<section class="section white" aria-labelledby="who-title">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 class="h-lg title" id="who-title">Who does what.</h2><p class="lead">Clear roles from day one.</p></div>
+    <div class="who reveal-stagger">
+      <div><h3>Zipkul</h3><p>Prepares accounts and registrations, writes listings and creatives, plans and runs ads, and reviews results with you.</p></div>
+      <div><h3>You</h3><p>Your products and stock, and the final say on prices and ad budgets.</p></div>
+      <div><h3>Marketplace or authority</h3><p>Account approval, rankings, payouts, and approval of any scheme, grant or loan.</p></div>
+    </div>
+  </div>
+</section>
+
+{plans_section("paper")}
 
 {platforms_section()}
 
@@ -739,6 +764,79 @@ contact = f'''<section class="page-hero navy" aria-labelledby="page-title">
 page("contact.html", "Contact | Zipkul Brands",
      f"Talk to Zipkul Brands in Lucknow. Call {PHONE[0]}, email {EMAIL}, or send us your details.", contact, consult=False)
 
+# ============================================================ TOOLS
+def num(id_, label, hint=""):
+    return f'<div class="field"><label for="{id_}">{label}</label><input id="{id_}" type="text" inputmode="decimal" autocomplete="off"{f" placeholder=\"{hint}\"" if hint else ""}></div>'
+
+margin_fields = "".join([num("m-price", "Selling price (₹)"), num("m-cost", "Landed cost per unit (₹)"), num("m-pack", "Packaging per order (₹)"),
+    num("m-fee", "Marketplace fee (% of price)"), num("m-fixed", "Fixed fee per order (₹)"), num("m-ship", "Shipping per order (₹)"),
+    num("m-ad", "Ad cost per order (₹)"), num("m-ret", "Return rate (%)"), num("m-retship", "Return shipping per return (₹)"),
+    num("m-unrec", "Share of returned cost you cannot recover (%)"), num("m-units", "Orders a month")])
+ads_fields = "".join([num("a-spend", "Ad spend (₹)"), num("a-orders", "Orders from ads"), num("a-price", "Selling price (₹)"),
+    num("a-cost", "Product cost per unit (₹)"), num("a-fee", "Marketplace fee (% of price)"), num("a-ship", "Shipping per order (₹)")])
+ready_qs = ["I have a GST number, or I know what I need to register.", "My brand and product names are final.",
+            "I have clear photos of every product.", "I know my landed cost and the lowest price I can sell at.",
+            "I have stock ready to fulfil orders.", "I have packaging that protects products in transit.",
+            "Someone can answer customer messages and returns.", "I have set a monthly budget for ads."]
+ready_html = "\n".join(f'<fieldset class="q"><legend>{i}. {q}</legend><label><input type="radio" name="q{i}" value="1"> Yes</label><label><input type="radio" name="q{i}" value="0"> Not yet</label></fieldset>' for i, q in enumerate(ready_qs, 1))
+import json as _j
+ready_js = _j.dumps(ready_qs, ensure_ascii=False)
+
+tools_body = f'''<section class="page-hero navy" aria-labelledby="page-title">
+  {JAALI}{SPEED_BG}
+  <div class="wrap">
+    <h1 class="h-lg title" id="page-title">Free tools for <span class="accent">sellers.</span></h1>
+    <p class="lead">Check your numbers before you list or spend. Everything runs in your browser, and nothing you type is sent to us.</p>
+  </div>
+</section>
+
+<section class="section paper" aria-label="Free tools">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Free tools">
+      <button role="tab" id="t-margin" aria-controls="margin" aria-selected="true" type="button">Margin calculator</button>
+      <button role="tab" id="t-ads" aria-controls="ads" aria-selected="false" type="button" tabindex="-1">Ad profit calculator</button>
+      <button role="tab" id="t-ready" aria-controls="ready" aria-selected="false" type="button" tabindex="-1">Readiness check</button>
+    </div>
+
+    <div class="panel" id="margin" role="tabpanel" aria-labelledby="t-margin">
+      <h2 class="h-md">Check your margin before you list.</h2>
+      <p class="muted">Type your own numbers from your seller panel. We do not assume any marketplace rate. This is an estimate, not advice or a promise.</p>
+      <form class="calc" data-calc="margin" novalidate>
+        <div class="calc-grid">{margin_fields}</div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Work it out</button><button class="btn btn-ghost" type="button" data-sample>Load sample numbers</button><button class="btn btn-ghost" type="reset">Clear</button></div>
+      </form>
+      <div class="result" id="margin-out" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <div class="panel" id="ads" role="tabpanel" aria-labelledby="t-ads" hidden>
+      <h2 class="h-md">Does your ad spend pay back?</h2>
+      <p class="muted">Use figures from your own ads report. A higher ROAS is not always a profit. This shows both.</p>
+      <form class="calc" data-calc="ads" novalidate>
+        <div class="calc-grid">{ads_fields}</div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Work it out</button><button class="btn btn-ghost" type="button" data-sample>Load sample numbers</button><button class="btn btn-ghost" type="reset">Clear</button></div>
+      </form>
+      <div class="result" id="ads-out" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <div class="panel" id="ready" role="tabpanel" aria-labelledby="t-ready" hidden>
+      <h2 class="h-md">Are you ready to sell online?</h2>
+      <p class="muted">Eight quick questions. This is a self-check, not a verdict. Your answers stay in your browser.</p>
+      <form class="calc" data-calc="ready" novalidate>
+        {ready_html}
+        <div class="btn-row"><button class="btn btn-primary" type="submit">See my result</button><button class="btn btn-ghost" type="reset">Clear</button></div>
+      </form>
+      <div class="result" id="ready-out" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <p class="fine-note">Figures are estimates based only on what you enter. Marketplace fees and rules change, so check your current rate card. We do not promise sales, rankings, funding or delivery times.</p>
+  </div>
+</section>
+
+{cta("Want a second pair of eyes on your numbers?", "Send us what you found. We’ll tell you, honestly, where to start.")}'''
+page("tools.html", "Free tools for sellers | Zipkul Brands",
+     "Free margin calculator, ad profit calculator and marketplace readiness check for Indian sellers. Everything runs in your browser.",
+     tools_body, f'<script>window.READY_QS = {ready_js};</script>\n', )
+
 # ============================================================ LEGAL, 404, SITEMAP
 def legal(filename, title, desc, heading, intro, sections):
     body = "\n".join(f'      <h2 class="h-sm">{h}</h2>\n' + "\n".join(f"      <p>{x}</p>" for x in ps) for h, ps in sections)
@@ -784,7 +882,7 @@ page("404.html", "Page not found | Zipkul Brands", "This page could not be found
   </div>
 </section>''', consult=False, base=True, noindex=True)
 
-PAGES = ["index.html", "services.html", "government-support.html", "about.html", "founder.html", "contact.html", "privacy.html", "terms.html"]
+PAGES = ["index.html", "tools.html", "services.html", "government-support.html", "about.html", "founder.html", "contact.html", "privacy.html", "terms.html"]
 with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
              + "".join(f"  <url><loc>{SITE_URL}{'/' if f == 'index.html' else '/' + f}</loc></url>\n" for f in PAGES) + "</urlset>\n")
