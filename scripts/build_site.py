@@ -153,12 +153,17 @@ def cta(heading="Let’s grow your business online.", lead="Tell us about your p
   </div>
 </section>'''
 
+def brand_marquee():
+    one = "".join(f'<li><span class="disc"><img src="brands/web/{f}" alt="{a}" width="120" height="48" loading="lazy" decoding="async"></span></li>' for f, a in BRANDS)
+    dup = "".join(f'<li aria-hidden="true"><span class="disc"><img src="brands/web/{f}" alt="" width="120" height="48" loading="lazy" decoding="async"></span></li>' for f, a in BRANDS)
+    return f'<div class="marquee"><ul class="marquee-track">{one}{dup}</ul></div>'
+
+
 def brands_strip(cls="paper"):
-    imgs = "".join(f'<li><img src="brands/web/{f}" alt="{a}" loading="lazy" decoding="async"></li>' for f, a in BRANDS)
     return f'''<section class="section brands {cls}" aria-labelledby="brands-title">
   <div class="wrap reveal">
     <h2 class="h-sm" id="brands-title">Brands our founder has worked with</h2>
-    <ul class="brand-logos">{imgs}</ul>
+    {brand_marquee()}
   </div>
 </section>'''
 
@@ -257,7 +262,7 @@ def proof_home():
     <h2 class="h-lg title" id="proof-title">Built by a founder who has done this work.</h2>
     {stats(FOUNDER_STATS)}
     <h3 class="logos-title">Brands our founder has worked with</h3>
-    <ul class="brand-logos">{"".join(f'<li><img src="brands/web/{f}" alt="{a}" loading="lazy" decoding="async"></li>' for f, a in BRANDS)}</ul>
+    {brand_marquee()}
     <p class="fine-note">{PAST_NOTE}</p>
     <a class="text-link" href="founder.html">Read the founder’s journey</a>
   </div>

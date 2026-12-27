@@ -543,3 +543,16 @@ body.nav-open { overflow: hidden; }
   .founder-teaser { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; }
 }
 .note figcaption .avatar { width: 56px; height: 74px; border-radius: 14px; object-fit: cover; flex: none; border: 2px solid var(--orange); }
+
+/* Brand marquee: round plates drifting slowly, side by side in a line */
+.marquee { overflow: hidden; padding: 8px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee-track { display: flex; gap: 20px; width: max-content; }
+.marquee .disc { width: 132px; height: 132px; border-radius: 50%; background: var(--white); border: 1px solid var(--line); display: grid; place-items: center; padding: 22px; }
+.marquee .disc img { max-width: 100%; max-height: 52px; width: auto; height: auto; opacity: .9; }
+@media (min-width: 700px) { .marquee .disc { width: 156px; height: 156px; padding: 26px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: drift 48s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes drift { to { transform: translateX(calc(-50% - 10px)); } }
+}
+@media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
